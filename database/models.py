@@ -17,6 +17,21 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 
+# SQLAlchemy Raw PDF ingestion model
+class RawPDF(Base):
+    __tablename__ = "raw_pdfs"
+
+    id = Column(String, primary_key=True, index=True, default=lambda: uuid.uuid4().hex[:7])
+    source_url = Column(String, unique=True, nullable=False, index=True)
+    file_name = Column(String, nullable=False)
+    file_size = Column(Integer, nullable=True)
+    status = Column(String, default="pending", nullable=False)  # pending, downloaded, failed
+    local_path = Column(String, nullable=True)
+    downloaded_at = Column(DateTime, nullable=True)
+    error_message = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.utcnow())
+
+
 # SQLAlchemy User model
 class User(Base):
     __tablename__ = "users"
@@ -61,6 +76,55 @@ class OrderStatusComment(Base):
     created_at = Column(DateTime, default=lambda: datetime.utcnow())
 
     order = relationship("Order", back_populates="comments")
+
+
+# SQLAlchemy Raw PDF page tracking model
+class RawPDFPage(Base):
+    __tablename__ = "raw_pdf_pages"
+
+    id = Column(String, primary_key=True, index=True, default=lambda: uuid.uuid4().hex[:7])
+    raw_pdf_id = Column(String, ForeignKey("raw_pdfs.id"), index=True, nullable=False)
+    page_number = Column(Integer, nullable=False)
+    page_status = Column(String, nullable=False)  # ok, blank, corrupted, skipped
+    char_count = Column(Integer, nullable=True)
+    error_message = Column(Text, nullable=True)
+    elements_json = Column(Text, nullable=True)  # serialized Unstructured.io elements
+    processed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.utcnow())
+
+    raw_pdf = relationship("RawPDF")
+
+
+# SQLAlchemy PDF chunk model
+class PdfChunk(Base):
+    __tablename__ = "pdf_chunks"
+
+    id = Column(String, primary_key=True, index=True, default=lambda: uuid.uuid4().hex[:7])
+    raw_pdf_id = Column(String, ForeignKey("raw_pdfs.id"), index=True, nullable=False)
+    page_number = Column(Integer, nullable=False)
+    chunk_index = Column(Integer, nullable=False)
+    chunk_type = Column(String, nullable=False)  # text, table, picture, formula, header, footer
+    chunk_text = Column(Text, nullable=False)
+    char_count = Column(Integer, nullable=True)
+    element_bbox = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.utcnow())
+
+    raw_pdf = relationship("RawPDF")
+
+
+# SQLAlchemy PDF markdown output model
+class PdfMarkdown(Base):
+    __tablename__ = "pdf_markdowns"
+
+    id = Column(String, primary_key=True, index=True, default=lambda: uuid.uuid4().hex[:7])
+    raw_pdf_id = Column(String, ForeignKey("raw_pdfs.id"), index=True, nullable=False, unique=True)
+    markdown = Column(Text, nullable=False)
+    total_pages = Column(Integer, nullable=True)
+    char_count = Column(Integer, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.utcnow())
+    updated_at = Column(DateTime, default=lambda: datetime.utcnow())
+
+    raw_pdf = relationship("RawPDF")
 
 
 # Create database tables on import

@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_prefix="APP_")
+    model_config = SettingsConfigDict(env_file="core/.env")
     
     # API Configuration
     api_base_url: str = Field(default="http://localhost:8000", json_schema_extra={"env": "API_BASE_URL"})
@@ -18,6 +18,17 @@ class Settings(BaseSettings):
     
     # Frontend Settings
     frontend_port: int = Field(default=8501, json_schema_extra={"env": "FRONTEND_PORT"})
+
+    # Vercel Blob Ingestion Settings
+    blob_read_write_token: str = Field(default="", json_schema_extra={"env": "BLOB_READ_WRITE_TOKEN"})
+    vercel_blob_url: str = Field(default="", json_schema_extra={"env": "VERCEL_BLOB_URL"})
+
+    # Cohere settings 
+    cohere_api_key: str = Field(default="", json_schema_extra={"env": "COHERE_API_KEY"})
+
+    # Unstructured.io settings
+    unstructured_api_key: str = Field(default="", json_schema_extra={"env": "UNSTRUCTURED_API_KEY"})
+    unstructured_api_url: str = Field(default="https://transform.unstructured.io", json_schema_extra={"env": "UNSTRUCTURED_API_URL"})
 
 
 # Singleton instance

@@ -6,6 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from api.routes.auth import router as auth_router
 from api.routes.order import router as order_router
 from api.routes.comment import router as comment_router
+from api.routes.ingestion import router as ingestion_router
+from api.routes.processing import router as processing_router
 
 app = FastAPI(
     title="Telecom Order Lifecycle API",
@@ -24,6 +26,8 @@ app.add_middleware(
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(order_router, prefix="/api/v1")
 app.include_router(comment_router, prefix="/api/v1")
+app.include_router(ingestion_router, prefix="/api/v1")
+app.include_router(processing_router, prefix="/api/v1")
 
 
 @app.get("/")
